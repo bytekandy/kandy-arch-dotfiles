@@ -1,99 +1,83 @@
-# Dotfiles
+# kandy-arch-dotfiles
 
-Arch Linux and Hyprland (Lua config), themed entirely from the current wallpaper.
-Dark only.
-Change the wallpaper and the whole desktop changes colors with it.
+my arch (btw) + hyprland setup.
+the whole desktop takes its colors from the wallpaper, so when i change the wallpaper everything changes with it.
+dark only, sharp corners, 6px gaps.
 
-## What is themed
+## what follows the wallpaper
 
-- Hyprland borders and hyprlock
+- hyprland borders and hyprlock
 - kitty, tmux, btop, yazi, nvim
-- rofi launcher and the wallpaper picker
-- waybar and its notification, drives and power dropdowns
-- dunst notifications
-- GTK 3 and 4, Qt 5 and 6
-- Zen browser (restart it after a change)
+- rofi and the wallpaper picker
+- waybar and its dropdowns (notifs, drives, power)
+- dunst
+- gtk 3/4 and qt 5/6
+- zen browser (needs a restart to pick up the new colors)
 
-## How the theming works
+## how it works
 
-`hypr/scripts/theme.sh` is the entry point.
-It paints the wallpaper with awww, then runs matugen with the templates in `.config/matugen/templates`.
-The helpers in `.config/matugen` pick the accent, guard the contrast and write the tool-specific files.
-Every generated file is listed in `.gitignore`, so a fresh clone has none until the first run.
+`hypr/scripts/theme.sh` does the job.
+it sets the wallpaper with awww and runs matugen on my templates in `.config/matugen/templates`.
+the python scripts next to them pick the accent, fix low contrast and write the files for the other apps.
+all of that output is gitignored, so a fresh clone has no colors until you run the script once.
 
-## Wallpapers
+## wallpapers
 
-The repo ships a single image, `wallpapers/ascii/vagabond-eye.png`, which `install.sh` copies to `~/Pictures/Wallpapers/ascii/`.
-Put your own images in `~/Pictures/Wallpapers` (png, jpg, jpeg or webp).
-The folder is read recursively.
+i dont keep my wallpapers here, only one image: `wallpapers/ascii/vagabond-eye.png`.
+`install.sh` copies it to `~/Pictures/Wallpapers/ascii/`.
+that is where wallpapers have to be (png, jpg, jpeg or webp), put your own there too.
 
-Each sub-folder is a theme:
+every folder in there is a theme.
+loose images in the root are the theme `general`, and `all` is everything.
+`Super+T` switches the theme, `Super+W` picks a wallpaper from the current one.
 
-```
-~/Pictures/Wallpapers/
-  ascii/            theme "ascii"
-  pixel-city/       theme "pixel-city"
-  some-image.png    loose files form the theme "general"
-```
+## binds i actually use
 
-`Super + T` switches theme.
-`all` means every folder at once.
-Set `WALLPAPER_DIR` to read another folder.
-The fallback wallpaper at login is `ascii/vagabond-eye.png` when it exists, else the first image found.
-To change it, set `DEFAULT_WALLPAPER`.
+- `Super+W` wallpaper picker, press `/` to search
+- `Super+T` theme picker, opens the wallpaper picker after
+- `Super+Shift+W` next wallpaper
+- `Super+N` notifs
+- `Super+D` drives
+- `Super+M` power menu
+- `Super+A` launcher
+- `Super+Return` kitty
+- `Super+E` yazi
+- `Super+B` browser
+- `Super+Shift+L` lock
 
-## Keybinds
+in the wallpaper picker: `Alt+M` stars one, `Alt+O` changes the sort, `Alt+R` picks a random one.
 
-| Keys | Action |
-| --- | --- |
-| `Super + W` | Wallpaper picker for the current theme |
-| `Super + T` | Theme picker, then the wallpaper picker for it |
-| `Super + Shift + W` | Next wallpaper in the current theme |
-| `Super + N` | Notifications panel |
-| `Super + D` | Drives panel |
-| `Super + M` | Power menu |
-| `Super + A` | App launcher |
-| `Super + Return` | Terminal |
-| `Super + E` | File manager |
-| `Super + B` | Browser |
-| `Super + Shift + L` | Lock |
-
-In the pickers, press `/` to search.
-Wallpaper picker extras: `Alt+M` favorite, `Alt+O` sort, `Alt+R` random.
-
-## Layout
-
-The repo mirrors `$HOME`, so GNU stow can link it back.
-
-```
-.config/       one folder per app
-.local/bin/    small helper scripts used by binds and timers
-.zshenv        sets ZDOTDIR, the zsh files are in .config/zsh
-.gitconfig
-wallpapers/    one default image, see Wallpapers below
-packages.txt, packages-aur.txt, install.sh, sync.sh
-```
-
-## Install
+## install
 
 ```sh
-git clone <this repo> ~/Dev/dotfiles
+git clone https://github.com/bytekandy/kandy-arch-dotfiles ~/Dev/dotfiles
 cd ~/Dev/dotfiles
 ./install.sh
 ```
 
-The script installs packages, links the files with stow, builds the waybar dropdown and enables the user timers.
-Stow stops on any real file in the way, so move such files aside first.
+it installs the packages, links everything with stow, builds the waybar dropdown, sets up tpm and enables the timers.
+stow refuses to touch real files, so if it complains move the old ones away first.
 
-After the first login, generate the palette once:
+then log into hyprland and run this once for the first colors:
 
 ```sh
 ~/.config/hypr/scripts/theme.sh ~/Pictures/Wallpapers/ascii/vagabond-eye.png
 ```
 
-## Updating the repo
+## layout
 
-The live config in `~/.config` is the source of truth.
-Run `./sync.sh` to copy it into this repo, one way, then review and commit.
+the repo mirrors `$HOME` so stow can link it.
+
+- `.config/` one folder per app
+- `.local/bin/` small scripts for binds and timers
+- `.zshenv` sets `ZDOTDIR`, the zsh files are in `.config/zsh`
+- `wallpapers/` the one default image
+- `sync.sh` and `install.sh`
+- `packages.txt` and `packages-aur.txt`
+
+## keeping the repo updated
+
+i edit everything in `~/.config`, not here.
+`./sync.sh` copies the live files into the repo (one way), then i commit.
 `./sync.sh -n` shows what would change.
-`./sync.sh` also scans for secret patterns and hardcoded home paths.
+it also checks for secrets and hardcoded home paths.
