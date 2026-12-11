@@ -43,7 +43,8 @@ tooltip label { color: @fg; }
 #workspaces button.urgent { background: @urgent; color: @on_urgent; }
 
 #window { padding: 0 10px; color: @fg_dim; }
-#window.empty { padding: 0; margin: 0; background: transparent; border: none; }
+/* nothing focused (empty workspace): waybar puts "empty" on the bar window, not on #window, so hide the block from there */
+#window.empty, window#waybar.empty #window { padding: 0; margin: 0; min-width: 0; background: transparent; border: none; }
 
 #clock { padding: 0 10px; color: @fg; }
 #cpu, #memory, #temperature, #pulseaudio, #custom-net, #bluetooth, #battery {
