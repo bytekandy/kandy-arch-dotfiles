@@ -61,7 +61,7 @@
         "return-type": "json",
         "interval": 2,
         "signal": 9,
-        "on-click": "~/.config/waybar/scripts/float-app.sh float-nmtui kitty --class float-nmtui -e nmtui",
+        "on-click": "~/.config/waybar/scripts/float-app.sh float-nmtui kitty --class float-nmtui --title nmtui -e ~/.config/waybar/scripts/nmtui.sh",
         "on-click-right": "~/.config/waybar/scripts/net.sh toggle; pkill -RTMIN+9 waybar"
     },
 
