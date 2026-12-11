@@ -1,0 +1,7 @@
+[Unit]
+Description=Check battery status and alert if low or full
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/battery_check.sh
+ExecStart=%h/.local/bin/disk_space.sh

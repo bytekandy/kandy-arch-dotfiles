@@ -1,0 +1,20 @@
+[opener]
+zen = [
+  { run = 'zen-browser %s', orphan = true, desc = "Open in Zen Browser", for = "linux" },
+  { run = 'open -a "Zen Browser" %s', orphan = true, desc = "Open in Zen Browser", for = "macos" },
+  { run = 'start "" "zen" %s', orphan = true, desc = "Open in Zen Browser", for = "windows" },
+]
+edit = [
+    { run = 'nvim "$@"', block = true, desc = "Open in Neovim" }
+]
+sudo_edit = [
+    { run = 'SUDO_EDITOR=nvim sudoedit "$@"', block = true, desc = "Open with sudoedit" }
+]
+
+
+[open]
+prepend_rules = [
+  { url = "*.html", use = [ "zen", "edit" ] },
+  { url = "*.htm",  use = [ "zen", "edit" ] },
+]
+

@@ -1,0 +1,26 @@
+# secrets
+**/.env*
+
+# generated for every wallpaper by hypr/scripts/theme.sh, never edit or commit
+.config/hypr/lua/colors.lua
+.config/hypr/hyprlock-colors.conf
+.config/kitty/current-theme.conf
+.config/kitty/themes/.generated.conf
+.config/rofi/colors.rasi
+.config/waybar/colors.css
+.config/dunst/dunstrc.d/90-matugen.conf
+.config/btop/themes/
+.config/yazi/flavors/
+.config/tmux/theme.conf
+.config/qt5ct/colors/
+.config/qt6ct/colors/
+.config/gtk-3.0/gtk.css
+.config/gtk-4.0/gtk.css
+.config/nvim/lua/matugen_palette.lua
+
+# build output and caches
+.config/waybar/bin/
+__pycache__/
+*.pyc
+*.bak
+.zcompdump*

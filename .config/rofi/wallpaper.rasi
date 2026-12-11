@@ -1,0 +1,59 @@
+/* Thumbnail strip for the wallpaper picker. Builds on theme.rasi (same colors, sharp corners). */
+@import "theme.rasi"
+
+window {
+    width:  100%;
+    border: 0px;
+}
+
+/* A one line hint and the strip. The search bar is added by wallpaper-menu.sh after pressing / */
+mainbox {
+    children: [ message, listview ];
+    padding:  6px 10px 8px 10px;
+    spacing:  0px;
+}
+
+inputbar {
+    padding: 2px 8px 8px 8px;
+}
+
+message {
+    padding:          0px;
+    background-color: transparent;
+}
+
+textbox {
+    horizontal-align: 0.5;
+    text-color:       @fg-dim;
+}
+
+/* One fixed-height row, full screen width. Left/right or the mouse wheel scroll it sideways. */
+listview {
+    layout:        horizontal;
+    lines:         7;
+    fixed-height:  true;
+    scrollbar:     false;
+    scroll-method: 1;
+    cycle:         false;
+    spacing:       0px;
+    padding:       4px 0 0 0;
+}
+
+element {
+    orientation:   vertical;
+    children:      [ element-icon, element-text ];
+    padding:       8px;
+    spacing:       8px;
+    border-radius: 0px;
+}
+
+element-icon {
+    size:             254px;
+    horizontal-align: 0.5;
+    text-color:       inherit;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    text-color:       inherit;
+}

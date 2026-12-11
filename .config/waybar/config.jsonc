@@ -1,0 +1,115 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 26,
+    "spacing": 0,
+    "margin-top": 6,
+    "margin-left": 3,
+    "margin-right": 3,
+    "reload_style_on_change": false,
+
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["group/disks", "group/stats", "group/sys", "custom/notif", "tray", "custom/power"],
+
+    "group/disks": { "orientation": "horizontal", "modules": ["custom/disks", "custom/storage"] },
+    "group/stats": { "orientation": "horizontal", "modules": ["cpu", "memory", "temperature"] },
+    "group/sys": { "orientation": "horizontal", "modules": ["pulseaudio", "custom/net", "bluetooth", "battery"] },
+
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "persistent-workspaces": { "*": 4 },
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
+    },
+
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 70,
+        "separate-outputs": true,
+        "rewrite": { "": "" }
+    },
+
+    "clock": {
+        "format": "{:%a %d %b  %H:%M:%S}",
+        "interval": 1,
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": { "format": { "today": "<b><u>{}</u></b>" } }
+    },
+
+    "cpu": { "format": "{usage}% 󰍛", "interval": 2, "on-click": "~/.config/waybar/scripts/float-app.sh float-btop kitty --class float-btop -e btop" },
+    "memory": { "format": "{percentage}% 󰘚", "interval": 5, "tooltip-format": "{used:0.1f} / {total:0.1f} GiB", "on-click": "~/.config/waybar/scripts/float-app.sh float-btop kitty --class float-btop -e btop" },
+
+    "temperature": {
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+        "input-filename": "temp1_input",
+        "critical-threshold": 85,
+        "format": "{temperatureC}\u00b0C 󰔏"
+    },
+
+    "pulseaudio": {
+        "format": "{volume}% {icon}",
+        "format-muted": "muted 󰖁",
+        "format-icons": { "default": ["󰖀", "󰕿", "󰕾"] },
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "custom/net": {
+        "exec": "~/.config/waybar/scripts/net.sh",
+        "return-type": "json",
+        "interval": 2,
+        "signal": 9,
+        "on-click": "~/.config/waybar/scripts/float-app.sh float-nmtui kitty --class float-nmtui -e nmtui",
+        "on-click-right": "~/.config/waybar/scripts/net.sh toggle; pkill -RTMIN+9 waybar"
+    },
+
+    "bluetooth": {
+        "format": "󰂯",
+        "format-disabled": "󰂲",
+        "format-connected": "󰂱",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "on-click": "~/.config/waybar/scripts/float-app.sh blueman-manager blueman-manager"
+    },
+
+    "battery": {
+        "states": { "warning": 30, "critical": 15 },
+        "format": "{capacity}% {icon}",
+        "format-charging": "{capacity}% 󰂄",
+        "format-plugged": "{capacity}% 󰚥",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+        "tooltip-format": "{timeTo}"
+    },
+
+    "custom/storage": {
+        "exec": "~/.config/waybar/scripts/storage.sh",
+        "return-type": "json",
+        "interval": 30
+    },
+
+    "custom/disks": {
+        "exec": "~/.config/waybar/scripts/disks.sh status",
+        "return-type": "json",
+        "interval": 5,
+        "on-click": "~/.config/waybar/bin/dropdown disks"
+    },
+
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip": false,
+        "on-click": "~/.config/waybar/bin/dropdown power"
+    },
+
+    "custom/notif": {
+        "exec": "~/.config/waybar/scripts/notif-status.sh",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 8,
+        "on-click": "~/.config/waybar/bin/dropdown notif",
+        "on-click-right": "dunstctl set-paused toggle"
+    },
+
+    "tray": { "icon-size": 16, "spacing": 10, "ignore-list": ["blueman", "blueman-applet", "blueman-tray"] }
+}

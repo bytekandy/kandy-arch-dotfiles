@@ -1,0 +1,10 @@
+README.md
+install.sh
+sync.sh
+packages.txt
+packages-aur.txt
+screenshots
+\.git
+\.gitignore
+\.in$
+wallpapers

@@ -1,0 +1,36 @@
+# Wallpaper driven theming. Run through ~/.config/hypr/scripts/theme.sh, not by hand.
+
+[config]
+
+# Fixed hues, harmonized toward the wallpaper so red/green/etc. still read as red/green.
+[config.custom_colors]
+red     = "#e5484d"
+green   = "#46a758"
+yellow  = "#f5d90a"
+blue    = "#3e63dd"
+magenta = "#d6409f"
+cyan    = "#05a2c2"
+
+[templates.rofi]
+input_path  = '~/.config/matugen/templates/rofi-colors.rasi'
+output_path = '~/.config/rofi/colors.rasi'
+
+# Written to a side file. theme.sh decides whether to use it or a pinned per-wallpaper theme.
+[templates.kitty]
+input_path  = '~/.config/matugen/templates/kitty.conf'
+output_path = '~/.config/kitty/themes/.generated.conf'
+
+[templates.hyprland]
+input_path  = '~/.config/matugen/templates/hyprland-colors.lua'
+output_path = '~/.config/hypr/lua/colors.lua'
+post_hook   = 'hyprctl reload'
+
+# dunst reads dunstrc.d/*.conf after dunstrc; theme.sh runs `dunstctl reload` afterwards.
+[templates.dunst]
+input_path  = '~/.config/matugen/templates/dunst.conf'
+output_path = '~/.config/dunst/dunstrc.d/90-matugen.conf'
+
+# hyprlock.conf sources this for its color variables.
+[templates.hyprlock]
+input_path  = '~/.config/matugen/templates/hyprlock-colors.conf'
+output_path = '~/.config/hypr/hyprlock-colors.conf'

@@ -1,0 +1,6 @@
+[Unit]
+Description=Check for Arch Linux package updates
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/update_check.sh
