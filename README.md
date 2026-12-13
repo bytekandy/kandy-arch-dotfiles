@@ -9,7 +9,7 @@ dark only, sharp corners, 6px gaps.
 - hyprland borders and hyprlock
 - kitty, tmux, btop, yazi, nvim
 - rofi and the wallpaper picker
-- waybar and its dropdowns (notifs, drives, power)
+- waybar and its dropdowns (notifs, drives, power, clipboard)
 - dunst
 - gtk 3/4 and qt 5/6
 - zen browser (needs a restart to pick up the new colors)
@@ -41,20 +41,41 @@ loose images in the root are the theme `general`, and `all` is everything.
 - `Super+M` power menu
 - `Super+A` launcher
 - `Super+Return` kitty
-- `Super+E` yazi
+- `Super+E` yazi, in a floating window
 - `Super+B` browser
 - `Super+Shift+L` lock
-- `Super+P` screenshot an area (or click a window), copied. `Super+Shift+P` focused window, `Super+Alt+P` area copied and saved
-- `Print` all screens, `Super+Print` focused screen, `Super+Ctrl+P` screenshot menu (delay, save or copy), `Super+Shift+O` copy the text in an area
 - `Super+Shift+V` clipboard history
-- `Super+Shift+R` rotate the screen 90 degrees, `Super+Alt+R` pick which screen, `Super+Ctrl+R` back to normal
-
-file pickers (uploads, save dialogs) open yazi in a floating window (a small python portal backend in `xdg-desktop-portal-yazi`), and folders open in yazi by default. `Super+E` is yazi too. in yazi `Ctrl+n` opens a small window you can drag the selected files out of, handy for upload boxes.
-
-screenshots are saved to `~/Pictures/Screenshots`. middle click the notification to save a copied one or to show a saved one in yazi.
+- `Super+P` screenshot an area (or click a window), copied
+- `Super+Shift+P` focused window
+- `Super+Alt+P` area, copied and saved
+- `Print` all screens
+- `Super+Print` focused screen
+- `Super+Ctrl+P` screenshot menu (delay, copy or save)
+- `Super+Shift+O` copy the text in an area (ocr)
+- `Super+Shift+R` rotate the screen 90 degrees
+- `Super+Alt+R` pick which screen to rotate
+- `Super+Ctrl+R` back to normal
 
 in the wallpaper picker: `Alt+M` stars one, `Alt+O` changes the sort, `Alt+R` picks a random one.
-in the clipboard history: `Enter` copies, `/` searches, `s` stars (starred ones stay on top and survive a wipe), `x` deletes, `w` twice wipes the history.
+
+in the clipboard history: `Enter` copies, `/` searches, `s` stars, `x` deletes, `w` twice wipes.
+starred ones stay on top and survive a wipe.
+it needs `cliphist`, and the watchers that fill it start from `hypr/lua/start.lua`.
+
+## things i wrote myself
+
+- **screenshot** (`.local/bin/screenshot`) replaces grimblast.
+  it freezes the screen while you select, can wait a few seconds first, and sends a notification with a thumbnail.
+  middle click the notification to save a copied shot or to show a saved one in yazi.
+  shots are saved to `~/Pictures/Screenshots`.
+- **screen-rotate** (`.local/bin/screen-rotate`) rotates the focused screen or any screen you pick.
+  it lasts until the next hyprland reload.
+- **clipboard popup** is a panel in `waybar/dropdown/dropdown.c`, next to notifs and drives.
+- **file picker**: uploads and save dialogs open yazi in a floating window.
+  that is a small python portal backend in `xdg-desktop-portal-yazi`, it starts with hyprland.
+  folders open in yazi by default too.
+- **drag and drop**: `Ctrl+n` in yazi opens a small window with the selected files, drag them from there into a browser upload box.
+  the source is in `.config/yazi/drag`.
 
 ## install
 
@@ -64,7 +85,7 @@ cd ~/Dev/dotfiles
 ./install.sh
 ```
 
-it installs the packages, links everything with stow, builds the waybar dropdown, sets up tpm and enables the timers.
+it installs the packages, links everything with stow, builds the waybar dropdown and the yazi drag helper, sets up tpm, makes yazi the default for folders and enables the timers.
 stow refuses to touch real files, so if it complains move the old ones away first.
 
 then log into hyprland and run this once for the first colors:
@@ -79,7 +100,9 @@ the repo mirrors `$HOME` so stow can link it.
 
 - `.config/` one folder per app
 - `.local/bin/` small scripts for binds and timers
+- `.local/share/` the yazi launcher and the portal registration
 - `.zshenv` sets `ZDOTDIR`, the zsh files are in `.config/zsh`
+- tokens go in `~/.config/zsh/secrets.zsh`, it is sourced by `.zshrc` and never synced
 - `wallpapers/` the one default image
 - `sync.sh` and `install.sh`
 - `packages.txt` and `packages-aur.txt`
