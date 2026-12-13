@@ -1,0 +1,86 @@
+# Sorting is remembered per folder by plugins/folder-sort.yazi.
+# These replace yazi's default , keys, which sort every folder the same way.
+# Default for a folder you never touched: newest first. , z forgets the choice for the current folder.
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "m" ]
+run  = "plugin folder-sort -- mtime no"
+desc = "Sort by modified time (oldest first)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "M" ]
+run  = "plugin folder-sort -- mtime yes"
+desc = "Sort by modified time (newest first)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "b" ]
+run  = "plugin folder-sort -- btime no"
+desc = "Sort by birth time"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "B" ]
+run  = "plugin folder-sort -- btime yes"
+desc = "Sort by birth time (reverse)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "e" ]
+run  = "plugin folder-sort -- extension no"
+desc = "Sort by extension"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "E" ]
+run  = "plugin folder-sort -- extension yes"
+desc = "Sort by extension (reverse)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "a" ]
+run  = "plugin folder-sort -- alphabetical no"
+desc = "Sort alphabetically"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "A" ]
+run  = "plugin folder-sort -- alphabetical yes"
+desc = "Sort alphabetically (reverse)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "n" ]
+run  = "plugin folder-sort -- natural no"
+desc = "Sort naturally"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "N" ]
+run  = "plugin folder-sort -- natural yes"
+desc = "Sort naturally (reverse)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "s" ]
+run  = "plugin folder-sort -- size no"
+desc = "Sort by size (smallest first)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "S" ]
+run  = "plugin folder-sort -- size yes"
+desc = "Sort by size (biggest first)"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "r" ]
+run  = "plugin folder-sort -- random no"
+desc = "Sort randomly"
+
+[[mgr.prepend_keymap]]
+on   = [ ",", "z" ]
+run  = "plugin folder-sort -- reset"
+desc = "Forget the sort of this folder (back to newest first)"
+
+# size column that also shows folder sizes
+[[mgr.prepend_keymap]]
+on   = [ "m", "s" ]
+run  = "linemode size_dirs"
+desc = "Linemode: size (files and folders)"
+
+# drag the selected (or hovered) files into another window, e.g. a browser upload box
+# (yazi/drag/drag.c, build with make -C ~/.config/yazi/drag)
+[[mgr.prepend_keymap]]
+on   = "<C-n>"
+run  = 'shell -- "$HOME/.config/yazi/bin/drag" %s 2>/dev/null &'
+desc = "Drag and drop the selected files"

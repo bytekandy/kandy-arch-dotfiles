@@ -1,20 +1,41 @@
+# yazi config. Colors are not here: they come from the matugen flavor (theme.toml).
+
+[mgr]
+ratio          = [1, 4, 3]
+sort_by        = "mtime"      # newest first; folder-sort.yazi remembers per-folder choices
+sort_reverse   = true
+sort_dir_first = true         # folders first, then files, each newest first
+linemode       = "size_dirs"  # init.lua: size for files and folders
+show_hidden    = false
+show_symlink   = true
+scrolloff      = 5
+
+[preview]
+max_width  = 1200
+max_height = 1800
+
 [opener]
+# Browser: pdf and html open in Zen.
 zen = [
-  { run = 'zen-browser %s', orphan = true, desc = "Open in Zen Browser", for = "linux" },
-  { run = 'open -a "Zen Browser" %s', orphan = true, desc = "Open in Zen Browser", for = "macos" },
-  { run = 'start "" "zen" %s', orphan = true, desc = "Open in Zen Browser", for = "windows" },
+  { run = 'zen-browser %s', orphan = true, desc = "Open in Zen Browser" },
 ]
 edit = [
-    { run = 'nvim "$@"', block = true, desc = "Open in Neovim" }
+  { run = 'nvim %s', block = true, desc = "Open in Neovim" },
 ]
 sudo_edit = [
-    { run = 'SUDO_EDITOR=nvim sudoedit "$@"', block = true, desc = "Open with sudoedit" }
+  { run = 'SUDO_EDITOR=nvim sudoedit %s', block = true, desc = "Open with sudoedit" },
 ]
-
+play = [
+  { run = 'mpv %s', orphan = true, desc = "Play with mpv" },
+]
 
 [open]
+# These go before yazi's defaults, so they win over xdg-open (which sends pdf to Obsidian).
 prepend_rules = [
-  { url = "*.html", use = [ "zen", "edit" ] },
-  { url = "*.htm",  use = [ "zen", "edit" ] },
+  { mime = "application/pdf", use = [ "zen", "edit" ] },
+  { url = "*.pdf",            use = [ "zen", "edit" ] },
+  { url = "*.html",           use = [ "zen", "edit" ] },
+  { url = "*.htm",            use = [ "zen", "edit" ] },
+  { mime = "video/*",         use = [ "play", "zen" ] },
+  { mime = "audio/*",         use = [ "play" ] },
 ]
-
