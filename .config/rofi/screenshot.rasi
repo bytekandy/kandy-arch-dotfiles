@@ -1,0 +1,19 @@
+/* Screenshot menu: the launcher style, narrow, no search bar. Builds on theme.rasi. */
+@import "theme.rasi"
+
+window {
+    width: 460px;
+}
+
+mainbox {
+    children: [ listview ];
+}
+
+listview {
+    fixed-height: false;
+    scrollbar:    false;
+}
+
+element {
+    padding: 8px 12px;
+}

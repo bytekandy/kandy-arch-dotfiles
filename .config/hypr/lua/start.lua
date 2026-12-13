@@ -16,4 +16,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     -- Keep a permanent log of every notification
     hl.exec_cmd("~/.config/dunst/notif-logger.sh")
+    -- File pickers (uploads, save dialogs) open yazi: portal backend, see xdg-desktop-portal-yazi/backend.py
+    hl.exec_cmd("python3 ~/.config/xdg-desktop-portal-yazi/backend.py")
+    -- Clipboard history for Super+Shift+V (needs the cliphist package)
+    hl.exec_cmd("sh -c 'command -v cliphist >/dev/null && wl-paste --type text --watch cliphist -max-items 500 store'")
+    hl.exec_cmd("sh -c 'command -v cliphist >/dev/null && wl-paste --type image --watch cliphist -max-items 500 store'")
 end)

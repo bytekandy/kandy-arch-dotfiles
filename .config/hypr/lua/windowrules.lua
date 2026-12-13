@@ -81,11 +81,28 @@ hl.layer_rule({
     ignore_alpha = 0.2,
 })
 
+-- No fade-out on the area selection overlay (slurp) or the frozen screen (hyprpicker),
+-- or the closing animation ends up in the screenshot
+hl.layer_rule({
+    name    = "screenshot-selection-no-anim",
+    match   = { namespace = "^(selection|hyprpicker)$" },
+    no_anim = true,
+})
+
+-- yazi/drag (drag files out of yazi with Ctrl+n): a small floating window
+hl.window_rule({
+    name   = "yazi-drag",
+    match  = { class = "^yazi-drag$" },
+    float  = true,
+    center = true,
+})
+
 -- Windows opened from the waybar (scripts/float-app.sh): floating, centred
 for _, w in ipairs({
     { class = "float-btop",      size = "1100 720" },
     { class = "float-nmtui",     size = "720 480" },
     { class = "blueman-manager", size = "760 520" },
+    { class = "float-yazi",      size = "1100 720" },
 }) do
     hl.window_rule({
         name   = "float-" .. w.class,

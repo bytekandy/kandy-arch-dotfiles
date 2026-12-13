@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Rotate a screen in 90 degree steps. Works on any connected monitor, not only the laptop panel.
+#
+#   screen-rotate                 rotate the focused monitor one step (0 > 90 > 180 > 270 > 0)
+#   screen-rotate next|prev       one step forward or back
+#   screen-rotate reset           back to normal
+#   screen-rotate menu            pick the monitor from a list, then rotate it one step
+#   screen-rotate next DP-1       any command takes a monitor name last
+#
+# The rotation lasts until the next Hyprland config reload (the monitors are set again from monitors.lua).
+# Resolution, refresh rate, position and scale are kept as they are.
+
+set -u
+
+action="${1:-next}"
+target="${2:-}"
+
+die() { echo "screen-rotate: $*" >&2; command -v notify-send >/dev/null && notify-send -u critical "Rotate" "$*"; exit 1; }
+command -v jq >/dev/null || die "jq is needed"
+
+monitors=$(hyprctl monitors all -j) || die "hyprctl failed"
+
+label() {
+    case "$1" in
+        0|4) echo normal ;;
+        1|5) echo "90°" ;;
+        2|6) echo "180°" ;;
+        3|7) echo "270°" ;;
+    esac
+}
+
+if [ "$action" = menu ]; then
+    count=$(jq '[.[] | select(.disabled | not)] | length' <<<"$monitors")
+    if [ "$count" -gt 1 ]; then
+        rows=$(jq -r '.[] | select(.disabled | not) | "\(.name)\t\(.description)  ·  \(.width)x\(.height)  ·  rotation \(.transform)"' <<<"$monitors" | tr '\t' ' ')
+        pick=$(printf '%s\n' "$rows" | rofi -dmenu -i -p "rotate" -theme "$HOME/.config/rofi/theme.rasi" \
+            -theme-str 'window { width: 720px; } listview { lines: 6; }' ) || exit 0
+        [ -n "$pick" ] || exit 0
+        target="${pick%% *}"
+    fi
+    action=next
+fi
+
+if [ -z "$target" ]; then
+    target=$(jq -r 'first(.[] | select(.focused)) | .name' <<<"$monitors")
+fi
+[[ "$target" =~ ^[A-Za-z0-9_.-]+$ ]] || die "bad monitor name: $target"
+
+m=$(jq -c --arg n "$target" 'first(.[] | select(.name == $n))' <<<"$monitors")
+[ -n "$m" ] && [ "$m" != null ] || die "no monitor named $target"
+
+transform=$(jq -r '.transform' <<<"$m")
+width=$(jq -r '.width' <<<"$m")
+height=$(jq -r '.height' <<<"$m")
+refresh=$(jq -r '.refreshRate' <<<"$m")
+x=$(jq -r '.x' <<<"$m")
+y=$(jq -r '.y' <<<"$m")
+scale=$(jq -r '.scale' <<<"$m")
+
+flip=$((transform / 4 * 4))     # keep a mirrored (flipped) monitor mirrored
+step=$((transform % 4))
+case "$action" in
+    next)  new=$(( (step + 1) % 4 )) ;;
+    prev)  new=$(( (step + 3) % 4 )) ;;
+    reset) new=0 ;;
+    *)     die "unknown action: $action (use next, prev, reset or menu)" ;;
+esac
+new=$((flip + new))
+
+mode=$(printf '%sx%s@%.2f' "$width" "$height" "$refresh")
+hyprctl eval "hl.monitor({ output = \"$target\", mode = \"$mode\", position = \"${x}x${y}\", scale = \"$scale\", transform = $new })" >/dev/null \
+    || die "hyprctl eval failed"
+
+command -v notify-send >/dev/null && notify-send -h string:x-dunst-stack-tag:rotate "Rotate" "$target: $(label "$new")"

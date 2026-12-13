@@ -3,7 +3,7 @@
 ------------------
 
 local terminal    = "kitty"
-local fileManager = "kitty yazi"
+local fileManager = "kitty --class float-yazi yazi"
 local menu        = "~/.config/rofi/launch.sh -show drun"
 local browser     = "zen-browser"
 
@@ -39,14 +39,31 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
--- Screenshot Utility (grimblast + grim + slurp)
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("grimblast copy area"))           -- Select area
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("grimblast copy active")) -- Active window
-hl.bind(mainMod .. " + ALT + P",
-    hl.dsp.exec_cmd(
-        "sh -c 'mkdir -p $HOME/Pictures/shots && grimblast copysave area $HOME/Pictures/shots/$(date +%Y-%m-%d_%H-%M-%S).png'")) -- Create dir, save & copy
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("hyprpicker -a"))                                                                     -- Pick color
-hl.bind("Print", hl.dsp.exec_cmd("grimblast copy screen"))                                                                       -- Full screen
+-- Screenshots (~/.local/bin/screenshot): grim + slurp, shots are copied unless the bind says save
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/screenshot area"), {
+    description = "Screenshot: area or window, copy"
+})
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/bin/screenshot window"), {
+    description = "Screenshot: focused window, copy"
+})
+hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd("~/.local/bin/screenshot -a copysave area"), {
+    description = "Screenshot: area, copy and save"
+})
+hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/screenshot all"), {
+    description = "Screenshot: all screens, copy"
+})
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.local/bin/screenshot output"), {
+    description = "Screenshot: focused screen, copy"
+})
+hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd("~/.local/bin/screenshot menu"), {
+    description = "Screenshot menu"
+})
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("~/.local/bin/screenshot ocr"), {
+    description = "Screenshot: text from area"
+})
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("hyprpicker -a"), {
+    description = "Pick color"
+})
 
 -- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
@@ -100,6 +117,22 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown power"
 -- Removable drives
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown disks"), {
     description = "Drives"
+})
+
+-- Clipboard history (cliphist): copy, delete, star, wipe
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown clip"), {
+    description = "Clipboard history"
+})
+
+-- Rotate the focused screen 90 degrees, or pick which screen to rotate
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate next"), {
+    description = "Rotate screen"
+})
+hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate menu"), {
+    description = "Rotate a screen (pick which)"
+})
+hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate reset"), {
+    description = "Reset screen rotation"
 })
 
 -- hyprlock

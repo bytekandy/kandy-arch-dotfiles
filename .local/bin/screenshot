@@ -1,0 +1,310 @@
+#!/usr/bin/env bash
+# Screenshots for Hyprland: grim + slurp + hyprpicker (freeze) + dunst.
+#
+#   screenshot [options] TARGET [NAME]
+#
+# Targets
+#   area            drag a region, or click a window (screen is frozen while you pick)
+#   window          the focused window
+#   output [NAME]   a monitor: the focused one, `cursor` for the one under the pointer, or its name
+#   all             every monitor in one image
+#   ocr             drag a region, the text in it goes to the clipboard (tesseract)
+#   menu            rofi menu: pick a target, delay and what to do with the shot
+#
+# Options
+#   -a, --action copy|save|copysave   copy (default), save to the screenshots folder, or both
+#   -d, --delay SECONDS               wait before taking it (open a tooltip, a menu, ...)
+#   -F, --no-freeze                   do not freeze the screen while selecting an area
+#
+# Every shot sends a notification with a thumbnail. Middle-click it (dunst) to act on it:
+# a copied shot gets saved, a saved shot is shown in yazi.
+# Running it again while a selection is open cancels that selection.
+# Shots are saved to $XDG_SCREENSHOTS_DIR, default ~/Pictures/Screenshots.
+
+set -u
+
+SELF=$(readlink -f "$0")
+DIR="${XDG_SCREENSHOTS_DIR:-$HOME/Pictures/Screenshots}"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/screenshot"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/screenshot.lock"
+ROFI_THEME="$HOME/.config/rofi/screenshot.rasi"
+COLORS="$HOME/.config/rofi/colors.rasi"
+
+ACTION=copy
+DELAY=0
+FREEZE=1
+PICKER_PID=""
+TMP=""
+
+notify() { # title, body, [extra notify-send args...]
+    local title=$1 body=${2:-}
+    shift $(($# < 2 ? $# : 2))
+    command -v notify-send >/dev/null || return 0
+    notify-send -a screenshot -h string:x-dunst-stack-tag:screenshot "$@" -- "$title" "$body"
+}
+
+die() {
+    notify "Screenshot" "$1" -u critical
+    echo "screenshot: $1" >&2
+    exit 1
+}
+
+escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
+cleanup() {
+    [ -n "$PICKER_PID" ] && kill "$PICKER_PID" 2>/dev/null
+    [ -n "$TMP" ] && rm -f "$TMP"
+}
+
+# ---------- hidden: notification action handler, runs detached ----------
+# screenshot __notify MODE FILE TITLE BODY
+#   MODE saved: action shows the file in yazi, MODE copied: action saves it
+if [ "${1:-}" = __notify ]; then
+    mode=$2 file=$3 title=$4 body=$5
+    [ "$mode" = saved ] && label="Show" || label="Save"
+    got=$(notify "$title" "$body" -i "$file" -t 7000 -w -A "default=$label") || exit 0
+    [ "$got" = default ] || exit 0
+    if [ "$mode" = saved ]; then
+        exec kitty --class float-yazi yazi "$file"
+    else
+        mkdir -p "$DIR"
+        dest="$DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+        cp -f "$file" "$dest" && notify "Screenshot" "Saved: $(basename "$dest")" -i "$dest" -t 4000
+    fi
+    exit 0
+fi
+
+# ---------- arguments ----------
+while [ $# -gt 0 ]; do
+    case $1 in
+        -a | --action) ACTION=${2:-}; shift 2 ;;
+        -d | --delay) DELAY=${2:-}; shift 2 ;;
+        -F | --no-freeze) FREEZE=0; shift ;;
+        -h | --help) sed -n '2,/^$/p' "$SELF" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --) shift; break ;;
+        -*) die "unknown option $1" ;;
+        *) break ;;
+    esac
+done
+TARGET=${1:-area}
+NAME=${2:-}
+
+case $ACTION in copy | save | copysave) ;; *) die "action must be copy, save or copysave" ;; esac
+[[ $DELAY =~ ^[0-9]+$ ]] || die "delay must be a whole number of seconds"
+[[ $TARGET =~ ^(area|window|output|all|ocr|menu)$ ]] || die "unknown target: $TARGET"
+for c in grim jq hyprctl wl-copy; do
+    command -v "$c" >/dev/null || die "$c is not installed"
+done
+if [ "$TARGET" = area ] || [ "$TARGET" = ocr ]; then
+    command -v slurp >/dev/null || die "slurp is not installed"
+fi
+if [ "$TARGET" = ocr ]; then
+    command -v tesseract >/dev/null || die "tesseract is not installed"
+fi
+[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || die "Hyprland is not running"
+
+# One instance at a time. A second call cancels an open selection.
+# (flock is per open file description, so it is released when this script exits
+# or unlocks, even if a child inherited the descriptor.)
+exec 9>"$LOCK"
+flock -n 9 || { pkill -x slurp; exit 0; }
+
+mkdir -p "$CACHE"
+trap cleanup EXIT
+
+# ---------- helpers ----------
+monitors() { hyprctl monitors -j; }
+
+focused_monitor() { monitors | jq -r '.[] | select(.focused) | .name' | head -1; }
+
+# Monitor under the pointer. hyprctl reports width/height of the native mode, so swap for rotated ones.
+cursor_monitor() {
+    local pos
+    pos=$(hyprctl cursorpos -j) || return 1
+    monitors | jq -r --argjson p "$pos" '
+        .[] | select(.disabled | not)
+            | (if (.transform % 2) == 1 then [.height, .width] else [.width, .height] end) as $s
+            | select($p.x >= .x and $p.x < .x + $s[0] / .scale and $p.y >= .y and $p.y < .y + $s[1] / .scale)
+            | .name' | head -1
+}
+
+monitor_exists() { monitors | jq -e --arg n "$1" 'any(.[]; .name == $n and (.disabled | not))' >/dev/null; }
+
+# Rectangles of the windows you can see, "x,y wxh", for slurp to click on.
+window_rects() {
+    local ws
+    ws=$(monitors | jq -c '[.[] | .activeWorkspace.id, (select((.specialWorkspace.id // 0) != 0) | .specialWorkspace.id)]')
+    hyprctl clients -j | jq -r --argjson ws "$ws" '
+        .[] | select(.mapped and (.hidden | not) and ([.workspace.id] | inside($ws)))
+            | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
+}
+
+# Theme colours for slurp, from the generated rofi colours (#rrggbb)
+color() { sed -nE "s/^[[:space:]]*$1:[[:space:]]*(#[0-9a-fA-F]{6}).*/\1/p" "$COLORS" 2>/dev/null | head -1; }
+
+freeze_screen() {
+    command -v hyprpicker >/dev/null || return 0
+    hyprpicker -r -z -d -q >/dev/null 2>&1 9>&- &
+    PICKER_PID=$!
+    local i
+    for i in $(seq 1 20); do   # wait up to 1s for the frozen image to be on screen
+        hyprctl layers -j | grep -q '"namespace": "hyprpicker"' && break
+        sleep 0.05
+    done
+    sleep 0.05
+}
+
+# Ask for a region. Prints "x,y wxh". Empty when cancelled. Runs in a subshell: freeze first, in the caller.
+select_area() {
+    local accent outline
+    accent=$(color accent); outline=$(color outline)
+    : "${accent:=#ffffff}" "${outline:=#888888}"
+    window_rects | slurp -d -w 2 -b '#00000066' -c "${accent}ff" -s "${accent}33" -B "${outline}ff" -F monospace
+}
+
+wait_delay() {
+    [ "$DELAY" -gt 0 ] || return 0
+    [ "$DELAY" -gt 1 ] && notify "Screenshot" "in ${DELAY}s" -t $((DELAY * 1000 - 700)) -u low
+    sleep "$DELAY"
+}
+
+# Where does the file go. Saved shots keep their name, copy-only ones live in the cache.
+new_file() {
+    local f n=0
+    if [ "$ACTION" = copy ]; then
+        find "$CACHE" -maxdepth 1 -name 'shot-*.png' -printf '%T@ %p\n' | sort -rn | tail -n +10 | cut -d' ' -f2- | xargs -r rm -f
+        mktemp "$CACHE/shot-XXXXXX.png"
+        return
+    fi
+    mkdir -p "$DIR" || die "cannot create $DIR"
+    f="$DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+    while [ -e "$f" ]; do n=$((n + 1)); f="$DIR/$(date +%Y-%m-%d_%H-%M-%S)_$n.png"; done
+    echo "$f"
+}
+
+# finish WHAT FILE: copy / notify according to $ACTION
+finish() {
+    local what=$1 file=$2 body mode
+    [ -s "$file" ] || die "grim made no image"
+    case $ACTION in
+        copy | copysave) wl-copy --type image/png < "$file" 9>&- || die "could not copy to the clipboard" ;;
+    esac
+    case $ACTION in
+        copy)     body="$what copied"; mode=copied ;;
+        save)     body="$what saved: $(basename "$file")"; mode=saved ;;
+        copysave) body="$what copied and saved: $(basename "$file")"; mode=saved ;;
+    esac
+    flock -u 9
+    setsid -f "$SELF" __notify "$mode" "$file" "Screenshot" "$body" >/dev/null 2>&1 9>&-
+}
+
+# ---------- targets ----------
+shoot() { # TARGET NAME
+    local what file geom out
+    case $1 in
+        area)
+            [ "$FREEZE" = 1 ] && freeze_screen
+            geom=$(select_area)
+            [ -n "$geom" ] || exit 0
+            file=$(new_file); grim -g "$geom" "$file" || die "grim failed"
+            what=Area ;;
+        window)
+            geom=$(hyprctl activewindow -j | jq -r 'select(.mapped) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+            [ -n "$geom" ] || die "no focused window"
+            file=$(new_file); grim -g "$geom" "$file" || die "grim failed"
+            what=Window ;;
+        output)
+            case ${2:-} in
+                "" | focused) out=$(focused_monitor) ;;
+                cursor) out=$(cursor_monitor) ;;
+                *) out=$2 ;;
+            esac
+            [ -n "$out" ] && monitor_exists "$out" || die "no monitor named ${out:-?}"
+            file=$(new_file); grim -o "$out" "$file" || die "grim failed"
+            what="Screen $out" ;;
+        all)
+            file=$(new_file); grim "$file" || die "grim failed"
+            what="All screens" ;;
+    esac
+    finish "$what" "$file"
+}
+
+ocr() {
+    local geom text
+    [ "$FREEZE" = 1 ] && freeze_screen
+    geom=$(select_area)
+    [ -n "$geom" ] || exit 0
+    TMP=$(mktemp "$CACHE/ocr-XXXXXX.png")
+    grim -s 2 -g "$geom" "$TMP" || die "grim failed"
+    text=$(tesseract "$TMP" - -l eng 2>/dev/null | tr -d '\f' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+    if [ -z "$(tr -d '[:space:]' <<<"$text")" ]; then
+        notify "Text" "Nothing readable in that area" -t 4000
+        exit 0
+    fi
+    printf '%s' "$text" | wl-copy 9>&-
+    flock -u 9
+    notify "Text copied" "$(head -c 300 <<<"$text" | head -n 4 | escape)" -t 5000
+}
+
+# ---------- menu ----------
+menu() {
+    local sel=0 delays=(0 3 5 10) acts=(copy save copysave) di=0 ai=0
+    local labels=("Area or window" "Focused window") ids=() n mons cur choice rows
+    while :; do
+        mons=$(monitors | jq -r '.[] | select(.disabled | not) | .name')
+        n=$(wc -l <<<"$mons")
+        ids=(area window)
+        labels=("Area or window (click or drag)" "Focused window")
+        if [ "$n" -gt 1 ]; then
+            cur=$(focused_monitor)
+            labels+=("Focused screen ($cur)" "Screen under pointer"); ids+=("output:focused" "output:cursor")
+            while read -r m; do
+                [ "$m" = "$cur" ] && continue
+                labels+=("Screen $m"); ids+=("output:$m")
+            done <<<"$mons"
+            labels+=("All screens"); ids+=(all)
+        else
+            labels+=("Screen ($mons)"); ids+=("output:focused")
+        fi
+        labels+=("Text from area (OCR)"); ids+=(ocr)
+        labels+=("Delay: ${delays[$di]}s"); ids+=(delay)
+        case ${acts[$ai]} in
+            copy) labels+=("After: copy") ;;
+            save) labels+=("After: save") ;;
+            copysave) labels+=("After: copy and save") ;;
+        esac
+        ids+=(action)
+
+        rows=$(printf '%s\n' "${labels[@]}")
+        choice=$(printf '%s' "$rows" | rofi -dmenu -i -format i -p "" -no-custom \
+            -theme "$ROFI_THEME" -selected-row "$sel" -theme-str "listview { lines: ${#labels[@]}; }") || exit 0
+        [[ $choice =~ ^[0-9]+$ ]] && [ "$choice" -lt "${#ids[@]}" ] || exit 0
+        sel=$choice
+        case ${ids[$choice]} in
+            delay) di=$(((di + 1) % ${#delays[@]})) ;;
+            action) ai=$(((ai + 1) % ${#acts[@]})) ;;
+            *)
+                # run again as a normal call after rofi is gone, so selection and freeze behave as usual
+                flock -u 9
+                local t=${ids[$choice]} a=()
+                a=(-a "${acts[$ai]}" -d "${delays[$di]}")
+                [ "$FREEZE" = 0 ] && a+=(-F)
+                sleep 0.25
+                case $t in
+                    output:*) exec "$SELF" "${a[@]}" output "${t#output:}" ;;
+                    *) exec "$SELF" "${a[@]}" "$t" ;;
+                esac ;;
+        esac
+    done
+}
+
+# ---------- run ----------
+if [ "$TARGET" = menu ]; then
+    menu
+    exit 0
+fi
+wait_delay
+case $TARGET in
+    ocr) ocr ;;
+    *) shoot "$TARGET" "$NAME" ;;
+esac
