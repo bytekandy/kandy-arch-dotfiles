@@ -28,8 +28,8 @@ source "$ZDOTDIR/core/exports.zsh"
 source "$XDG_DATA_HOME/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$XDG_DATA_HOME/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
-# Claude Code Auth Token : Ujwal
-export CLAUDE_CODE_OAUTH_TOKEN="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"
+# private tokens (secrets.zsh stays out of the dotfiles repo)
+[ -f "${ZDOTDIR:-$HOME/.config/zsh}/secrets.zsh" ] && source "${ZDOTDIR:-$HOME/.config/zsh}/secrets.zsh"
 
 ### ROS2 Jazzy ###
 if [ -f /opt/ros/jazzy/setup.zsh ]; then
@@ -39,3 +39,7 @@ fi
 
 ### Freeze terminal settings ###
 ttyctl -f
+
+export NVM_DIR="$HOME/.config/nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

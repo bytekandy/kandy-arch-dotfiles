@@ -1,5 +1,6 @@
 # secrets
 **/.env*
+.config/zsh/secrets.zsh
 
 # generated for every wallpaper by hypr/scripts/theme.sh, never edit or commit
 .config/hypr/lua/colors.lua
