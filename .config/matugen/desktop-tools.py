@@ -204,12 +204,13 @@ def zen_vars(c):
         "--zen-dialog-background": c["raised"],
         "--zen-border-radius": "0px",
         "--zen-native-inner-radius": "0px",
-        "--urlbar-icon-border-radius": "0px",
+        "--urlbar-icon-border-radius": "6px",
         "--arrowpanel-menuitem-border-radius": "0px",
         "--border-radius-small": "0px",
         "--border-radius-medium": "0px",
         "--border-radius-large": "0px",
-        "--toolbarbutton-border-radius": "0px",
+        "--toolbarbutton-border-radius": "6px",   # buttons keep Zen's own shape
+        "--button-border-radius": "6px",
         "--tab-border-radius": "0px",
         "--urlbar-margin-inline": "0px",
         "--arrowpanel-border-radius": "0px",
@@ -258,12 +259,20 @@ def zen_chrome(c):
 
 /* flat, sharp UI like the rest of the desktop */
 #urlbar, #urlbar *, #urlbar-background, .urlbarView, .urlbarView *, .urlbarView-row,
-#zen-sidebar-top-buttons *, #zen-sidebar-foot-buttons *, .zen-workspace-tabs-section *, .tabbrowser-tab *,
-.zen-sidebar-notification-container *, .zen-sidebar-panel *, toolbarbutton, .toolbarbutton-icon, .tabbrowser-tab > .tab-stack > .tab-background,
-.toolbarbutton-1, .toolbarbutton-1 > .toolbarbutton-icon, menupopup, panel, .panel-arrowcontent,
-#zen-sidebar-top-buttons, .zen-current-workspace-indicator, #zen-appcontent-wrapper,
+.zen-workspace-tabs-section *:not(toolbarbutton):not(.toolbarbutton-icon):not(.tab-close-button),
+.tabbrowser-tab *:not(toolbarbutton):not(.toolbarbutton-icon):not(.tab-close-button),
+.zen-sidebar-notification-container *:not(toolbarbutton):not(.toolbarbutton-icon),
+.zen-sidebar-panel *:not(toolbarbutton):not(.toolbarbutton-icon),
+.tabbrowser-tab > .tab-stack > .tab-background, menupopup, panel, .panel-arrowcontent,
+.zen-current-workspace-indicator, #zen-appcontent-wrapper,
 #tabbrowser-tabpanels, .browserSidebarContainer {{
     border-radius: 0 !important;
+}}
+/* buttons keep their original shape */
+toolbarbutton, .toolbarbutton-1, .toolbarbutton-icon, .tab-close-button,
+#zen-sidebar-top-buttons toolbarbutton, #zen-sidebar-foot-buttons toolbarbutton,
+#urlbar toolbarbutton, #urlbar .urlbar-page-action, #urlbar .urlbar-icon-wrapper {{
+    border-radius: var(--toolbarbutton-border-radius) !important;
 }}
 #urlbar-background {{ border: 1px solid {c["outline"]} !important; box-shadow: none !important; }}
 #urlbar[focused] > #urlbar-background {{ border-color: {c["accent"]} !important; }}
@@ -320,6 +329,7 @@ def zen_content(c):
         --border-radius-small: 0 !important;
         --border-radius-medium: 0 !important;
         --border-radius-large: 0 !important;
+        --button-border-radius: 4px !important;
     }}
 }}
 """
@@ -328,6 +338,7 @@ def zen_content(c):
 ZEN_USER_JS = f"""{ZEN_MARK}
 // Lets Zen load chrome/userChrome.css and chrome/userContent.css.
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("widget.use-xdg-desktop-portal.file-picker", 1);
 """
 
 
