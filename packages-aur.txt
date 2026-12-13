@@ -1,3 +1,2 @@
 # AUR packages: paru -S --needed - < packages-aur.txt
 zen-browser-bin
-grimblast-git

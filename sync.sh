@@ -22,13 +22,16 @@ while getopts "n" opt; do
 done
 
 # 1. Apps in ~/.config, copied whole except the excludes below.
-CONFIG_DIRS=(hypr kitty rofi waybar dunst matugen nvim tmux btop yazi zsh systemd/user qt5ct qt6ct)
+CONFIG_DIRS=(hypr kitty rofi waybar dunst matugen nvim tmux btop yazi zsh systemd/user qt5ct qt6ct xdg-desktop-portal xdg-desktop-portal-yazi)
 CONFIG_FILES=(user-dirs.dirs)
 
 # 2. Files outside ~/.config, relative to ~.
 HOME_FILES=(.zshenv .gitconfig
             .local/bin/battery_check.sh .local/bin/bright_ctrl.sh
-            .local/bin/disk_space.sh .local/bin/update_check.sh .local/bin/vol_ctrl.sh)
+            .local/bin/disk_space.sh .local/bin/update_check.sh .local/bin/vol_ctrl.sh
+            .local/bin/screen-rotate .local/bin/screenshot
+            .local/share/applications/yazi-kitty.desktop
+            .local/share/xdg-desktop-portal/portals/yazi.portal)
 
 # Excluded everywhere: caches and backups.
 # Excluded by path: files that theme.sh / matugen regenerate for every wallpaper,
@@ -41,7 +44,7 @@ EXCLUDES=(
     /rofi/colors.rasi
     /waybar/colors.css /waybar/bin/
     /dunst/dunstrc.d/90-matugen.conf
-    /btop/themes/ /yazi/flavors/
+    /btop/themes/ /yazi/flavors/ /yazi/bin/
     /tmux/theme.conf /tmux/plugins/
     /qt5ct/colors/ /qt6ct/colors/ /qt5ct/qss/ /qt6ct/qss/
     /qt5ct/qt5ct.conf /qt6ct/qt6ct.conf
@@ -49,6 +52,8 @@ EXCLUDES=(
     /matugen/stress-test.py
     /hypr/doc /kitty/doc.conf /kitty/themes/cobalt-sand.conf /kitty/themes/halftone-gaze.conf
     /nvim/lua/matugen_palette.lua
+    # private tokens, sourced from .zshrc
+    /zsh/secrets.zsh
     '/systemd/user/*.wants/' '/systemd/user/dbus-org.*'
 )
 
@@ -96,9 +101,9 @@ done | grep -E '^(>f|<f|\.f|cL|\*deleting)' || true
 
 echo "== checks"
 status=0
-secrets=$(grep -rInE --exclude=sync.sh --exclude-dir=.git --exclude-dir=screenshots \
+secrets=$(grep -rInEi --exclude=sync.sh --exclude-dir=.git --exclude-dir=screenshots \
     -e '(api[_-]?key|secret|token|passwd|password)[[:space:]]*[=:][[:space:]]*["'\'']?[A-Za-z0-9_./+-]{12,}' \
-    -e 'BEGIN [A-Z ]*PRIVATE KEY' -e 'gh[pousr]_[A-Za-z0-9]{20,}' -e 'sk-[A-Za-z0-9]{20,}' \
+    -e 'BEGIN [A-Z ]*PRIVATE KEY' -e 'gh[pousr]_[A-Za-z0-9]{20,}' -e 'sk-[A-Za-z0-9_-]{20,}' \
     "$REPO" || true)
 if [ -n "$secrets" ]; then
     echo "possible secrets, do NOT commit before checking:"

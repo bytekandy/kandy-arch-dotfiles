@@ -57,6 +57,16 @@ fi
 say "waybar dropdown"
 make -C "$HOME/.config/waybar/dropdown"
 
+say "yazi drag and drop"
+make -C "$HOME/.config/yazi/drag"
+
+say "default apps"
+# yazi (in kitty) opens folders
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+xdg-mime default yazi-kitty.desktop inode/directory
+# restart the portal so file pickers use xdg-desktop-portal-yazi (started from hypr/lua/start.lua)
+systemctl --user restart xdg-desktop-portal.service 2>/dev/null || true
+
 say "timers"
 systemctl --user daemon-reload
 systemctl --user enable --now battery_check.timer update_check.timer

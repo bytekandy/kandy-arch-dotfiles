@@ -15,7 +15,10 @@ libnotify
 grim
 slurp
 wl-clipboard
+cliphist
 ffmpeg
+tesseract
+tesseract-data-eng
 jq
 python
 neovim

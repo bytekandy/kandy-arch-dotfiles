@@ -30,6 +30,8 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct:qt5ct")
 
 -- XDG Specs --
+-- GTK apps ask the portal for file dialogs, so they open yazi (xdg-desktop-portal-termfilechooser)
+hl.env("GTK_USE_PORTAL", "1")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
