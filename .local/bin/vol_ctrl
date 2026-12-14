@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Volume and microphone keys, with a notification that shows a bar.
+#
+#   vol_ctrl up | down | mute | mic
+#
+# The bar uses the wallpaper colors that matugen writes to rofi/colors.rasi (accent, outline, fg).
+# The grey fallbacks are only for a machine that has not generated a palette yet.
+
+set -u
+ACTION=${1:-}
+RASI="${VOL_COLORS:-$HOME/.config/rofi/colors.rasi}"
+
+color() { sed -n "s/^ *$1: *\(#[0-9a-fA-F]\{6\}\).*/\1/p" "$RASI" 2>/dev/null | head -n1; }
+FILL=$(color accent);   FILL=${FILL:-#bcbcbc}       # 0 to 100%
+EMPTY=$(color outline); EMPTY=${EMPTY:-#444444}     # the unused part
+BOOST=$(color fg);      BOOST=${BOOST:-#ffffff}     # 101 to 150%
+
+case "$ACTION" in
+    up)   wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+    down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+    mute) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+    mic)
+        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+        if wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | grep -q MUTED; then
+            notify-send -i microphone-sensitivity-muted-symbolic -h string:x-dunst-stack-tag:mic "Microphone" "Muted"
+        else
+            notify-send -i audio-input-microphone-symbolic -h string:x-dunst-stack-tag:mic "Microphone" "Unmuted"
+        fi
+        exit 0
+        ;;
+    *) echo "usage: vol_ctrl up|down|mute|mic" >&2; exit 2 ;;
+esac
+
+state=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+if [[ "$state" == *MUTED* ]]; then
+    notify-send -i audio-volume-muted-symbolic -h string:x-dunst-stack-tag:volume "Volume" "Muted"
+    exit 0
+fi
+
+# wpctl prints 0.29, and 0.29 * 100 is 28.999999999999996: round, do not cut off
+VOL=$(awk '{printf "%d", $2 * 100 + 0.5}' <<<"$state")
+
+BAR=""
+for ((i=5; i<=150; i+=5)); do
+    if [ "$i" -gt "$VOL" ]; then
+        c=$EMPTY
+    elif [ "$i" -le 100 ]; then
+        c=$FILL
+    else
+        c=$BOOST
+    fi
+    BAR+="<span color='$c'>█</span>"
+done
+
+# Dunst replaces the previous volume notification instead of stacking them
+notify-send -i audio-volume-high-symbolic -h string:x-dunst-stack-tag:volume "Volume: ${VOL}%" "$BAR"

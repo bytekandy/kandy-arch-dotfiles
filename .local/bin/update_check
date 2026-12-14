@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Looks for pacman updates (update_check.timer) and says so when the list is not the one from last time.
+# checkupdates exits 0 with updates, 2 with none, anything else means it could not look
+# (no network, database busy): stay quiet and try again at the next run.
+#
+# UPDATE_STATE_DIR is only there for the tests.
+
+set -u
+STATE="${UPDATE_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/update-check}"
+mkdir -p "$STATE"
+
+if command -v nmcli >/dev/null; then
+    [ "$(nmcli -t -g STATE general 2>/dev/null)" = connected ] || exit 0
+fi
+
+list=$(timeout 180 checkupdates 2>/dev/null)
+case $? in
+    0) ;;
+    2) list="" ;;
+    *) exit 0 ;;
+esac
+
+sig=$(printf '%s' "$list" | sha1sum | cut -d' ' -f1)
+[ "$sig" = "$(cat "$STATE/last" 2>/dev/null)" ] && exit 0
+echo "$sig" > "$STATE/last"
+
+n=$(printf '%s' "$list" | grep -c .)
+[ "$n" -gt 0 ] || exit 0
+notify-send -h string:x-dunst-stack-tag:updates -u normal -- "System Updates" "${n} package$([ "$n" = 1 ] || echo s) ready to upgrade."

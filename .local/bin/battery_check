@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Battery alerts, run every minute by battery_check.timer.
+# Low (15%) and critical (5%) are said once per discharge, full once per charge.
+# At 2% UPower puts the laptop to sleep by itself (CriticalPowerAction in /etc/UPower/UPower.conf), nothing to do here.
+#
+# BATTERY_SYSFS and ALERT_STATE_DIR are only there for the tests.
+
+set -u
+SYSFS="${BATTERY_SYSFS:-/sys/class/power_supply}"
+FLAGS="${ALERT_STATE_DIR:-${XDG_RUNTIME_DIR:-/tmp}/alerts}"     # a flag means "already said", gone at reboot
+LOW=15
+CRITICAL=5
+mkdir -p "$FLAGS"
+
+# the battery is BAT0 on some machines and BAT1 on others
+bat=$(ls -d "$SYSFS"/BAT* 2>/dev/null | head -n1)
+[ -n "$bat" ] || exit 0
+level=$(cat "$bat/capacity")
+status=$(cat "$bat/status")
+
+# alert FLAG ICON URGENCY TITLE BODY: says it once, until the flag is cleared again
+alert() {
+    [ -e "$FLAGS/$1" ] && return
+    touch "$FLAGS/$1"
+    notify-send -h string:x-dunst-stack-tag:battery -i "$2" -u "$3" -- "$4" "$5"
+}
+
+if [ "$status" = Discharging ]; then
+    rm -f "$FLAGS/battery-full"
+    if [ "$level" -le "$CRITICAL" ]; then
+        alert battery-critical battery-empty-symbolic critical "Battery Critical" "Remaining: ${level}%"
+    elif [ "$level" -le "$LOW" ]; then
+        alert battery-low battery-caution-symbolic critical "Battery Low" "Remaining: ${level}%"
+    fi
+else
+    # plugged in: the next discharge may warn again
+    rm -f "$FLAGS/battery-low" "$FLAGS/battery-critical"
+    if [ "$status" = Full ] || [ "$level" -ge 100 ]; then
+        alert battery-full battery-caution-symbolic normal "Battery Full" "Unplug the charger."
+    fi
+fi

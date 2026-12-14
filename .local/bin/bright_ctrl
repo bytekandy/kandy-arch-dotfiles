@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Brightness keys, with a notification that shows a bar.
+#
+#   bright_ctrl up | down
+#
+# Steps use brightnessctl's exponent 4 curve (5% is the same visible step at any level), the bar shows the
+# raw percent: the curve's percent reads 25 when the panel is already almost black.
+# The bar uses the wallpaper colors that matugen writes to rofi/colors.rasi (accent, outline).
+# The grey fallbacks are only for a machine that has not generated a palette yet.
+
+set -u
+ACTION=${1:-}
+RASI="${BRIGHT_COLORS:-$HOME/.config/rofi/colors.rasi}"
+BLOCKS=30
+
+color() { sed -n "s/^ *$1: *\(#[0-9a-fA-F]\{6\}\).*/\1/p" "$RASI" 2>/dev/null | head -n1; }
+FILL=$(color accent);   FILL=${FILL:-#bcbcbc}
+EMPTY=$(color outline); EMPTY=${EMPTY:-#444444}
+
+case "$ACTION" in
+    up)   brightnessctl -q -e4 -n2 set 5%+ ;;
+    down) brightnessctl -q -e4 -n2 set 5%- ;;
+    *)    echo "usage: bright_ctrl up|down" >&2; exit 2 ;;
+esac
+
+# machine readable: device,class,current,percent%,max
+BRIGHT=$(brightnessctl -m | cut -d, -f4 | tr -d '%')
+[[ "$BRIGHT" =~ ^[0-9]+$ ]] || { echo "bright_ctrl: cannot read the brightness" >&2; exit 1; }
+
+FILLED=$(( (BRIGHT * BLOCKS + 50) / 100 ))
+BAR=""
+for ((i=1; i<=BLOCKS; i++)); do
+    if [ "$i" -le "$FILLED" ]; then c=$FILL; else c=$EMPTY; fi
+    BAR+="<span color='$c'>█</span>"
+done
+
+notify-send -i display-brightness-symbolic -h string:x-dunst-stack-tag:brightness "Brightness: ${BRIGHT}%" "$BAR"
