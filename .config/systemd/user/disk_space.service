@@ -1,0 +1,6 @@
+[Unit]
+Description=Warn when a disk is nearly full
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/disk_space

@@ -44,5 +44,5 @@ else
     tip="$iface"$'\n'"$ip4"
 fi
 
-if [ -e "$state.icononly" ]; then text=$icon; else text="$down↓ $up↑ $icon"; text=$(printf "$text"); fi
+if [ -e "$state.icononly" ]; then text=$icon; else text="$down↓ $up↑ $icon"; fi
 jq -cn --arg text "$text" --arg tip "$tip" '{text: $text, class: "online", tooltip: $tip}'

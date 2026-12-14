@@ -29,4 +29,11 @@ hl.monitor({
 hl.on("monitor.added", function()
     -- Grab the current wallpaper from the cache file we created and paint it instantly
     hl.exec_cmd("sh -c 'awww img $(cat ~/.cache/current_wallpaper) --transition-type none'")
+    -- docking with the lid closed: the panel has to go off now
+    hl.exec_cmd("~/.config/hypr/scripts/caffeine.sh lid sync")
+end)
+
+-- unplugging the dock with the lid closed: the panel comes back, or the laptop suspends if it is alone
+hl.on("monitor.removed", function()
+    hl.exec_cmd("~/.config/hypr/scripts/caffeine.sh lid sync")
 end)

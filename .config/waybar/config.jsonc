@@ -10,7 +10,7 @@
 
     "modules-left": ["hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["group/disks", "group/stats", "group/sys", "custom/clipboard", "custom/notif", "tray", "custom/power"],
+    "modules-right": ["group/disks", "group/stats", "group/sys", "custom/awake", "custom/clipboard", "custom/notif", "tray", "custom/power"],
 
     "group/disks": { "orientation": "horizontal", "modules": ["custom/disks", "custom/storage"] },
     "group/stats": { "orientation": "horizontal", "modules": ["cpu", "memory", "temperature"] },
@@ -94,6 +94,14 @@
         "return-type": "json",
         "interval": 5,
         "on-click": "~/.config/waybar/bin/dropdown disks"
+    },
+
+    "custom/awake": {
+        "exec": "~/.config/hypr/scripts/caffeine.sh waybar",
+        "return-type": "json",
+        "signal": 10,
+        "tooltip": true,
+        "on-click": "~/.config/hypr/scripts/caffeine.sh awake off"
     },
 
     "custom/clipboard": {

@@ -190,17 +190,18 @@ hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate re
 
 -- hyprlock: Super+X, then L (power menu)
 
--- DPMS Toggle
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/dpms_toggle.sh"), {
+-- Keep awake: the screen goes dark and the laptop does not suspend on AC. Waybar shows a cup while it is on.
+-- Press again to turn it off. Everything that decides about sleep is in scripts/caffeine.sh.
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh awake"), {
     locked = true,
-    description = "Toggle DPMS"
+    description = "Keep awake, screen off"
 })
 
--- Smart Lid Switch
-hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/smart_lid.sh"), {
+-- Lid: with an external screen the panel goes off and the session carries on there, alone it locks and suspends.
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh lid close"), {
     locked = true
 })
 
-hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "on" }), {
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("~/.config/hypr/scripts/caffeine.sh lid open"), {
     locked = true
 })
