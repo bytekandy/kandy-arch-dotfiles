@@ -38,13 +38,20 @@ loose images in the root are the theme `general`, and `all` is everything.
 - `Super+Shift+W` next wallpaper
 - `Super+N` notifs
 - `Super+D` drives
-- `Super+M` power menu
+- `Super+X` power menu, then `L` lock, `E` logout, `U` suspend, `R` reboot, `S` shutdown
 - `Super+A` launcher
 - `Super+Return` kitty
 - `Super+E` yazi, in a floating window
+- `Super+F` fullscreen
+- `Super+Shift+F` toggle floating (a tiled window floats at 75% of its size, centered under the bar)
+- `Super+Shift+h/j/k/l` move the window (swaps a tiled one, slides a floating one)
+- `Super+Ctrl+h/j/k/l` resize the window
+- `Super+backslash` flip the split direction of the focused window
+- `Super+S` scratchpad, `Super+Shift+S` send the window to it (it scrolls sideways, columns are half the screen). `Super+Shift+1-9` moves the window back to a normal workspace
 - `Super+B` browser
-- `Super+Shift+L` lock
-- `Super+Shift+V` clipboard history
+- `Super+V` clipboard history
+- `Super+Shift+Escape` task manager (btop), floating
+- `Super+Shift+N` network manager (nmtui), floating
 - `Super+P` screenshot an area (or click a window), copied
 - `Super+Shift+P` focused window
 - `Super+Alt+P` area, copied and saved

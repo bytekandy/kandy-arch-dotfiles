@@ -890,7 +890,7 @@ static void build_clip(GtkWidget *box)
 
 typedef struct { const char *glyph, *name; guint key; const char *argv[4]; } PowerItem;
 static const PowerItem POWER[] = {
-    {"\U000F033E", "Lock",     GDK_KEY_o, {"loginctl", "lock-session", NULL, NULL}},
+    {"\U000F033E", "Lock",     GDK_KEY_l, {"loginctl", "lock-session", NULL, NULL}},
     {"\U000F0343", "Logout",   GDK_KEY_e, {"hyprctl", "dispatch", "hl.dsp.exit()", NULL}},
     {"\U000F04B2", "Suspend",  GDK_KEY_u, {"systemctl", "suspend", NULL, NULL}},
     {"\U000F0709", "Reboot",   GDK_KEY_r, {"systemctl", "reboot", NULL, NULL}},

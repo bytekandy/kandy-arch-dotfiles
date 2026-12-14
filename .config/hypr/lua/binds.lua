@@ -19,11 +19,54 @@ local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 -- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+-- hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 -- hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + SHIFT + J", hl.dsp.layout("togglesplit")) -- dwindle only
+hl.bind(mainMod .. " + backslash", hl.dsp.layout("togglesplit"), { description = "Toggle split direction" }) -- dwindle only
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), { description = "Fullscreen" })
+-- Floating a tiled window would give it its own default size, which is the whole monitor (over the bar, off the
+-- screen). So it gets 75% of the size it had while tiled, centred in the free area under the bar.
+local function toggle_float()
+    local w = hl.get_active_window()
+    if not w then return end
+    if w.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "disable" }))
+        return
+    end
+    local sx, sy = w.size.x, w.size.y
+    hl.dispatch(hl.dsp.window.float({ action = "enable" }))
+    hl.dispatch(hl.dsp.window.resize({
+        x = math.max(400, math.floor(sx * 0.75)),
+        y = math.max(300, math.floor(sy * 0.75)),
+        relative = false,
+    }))
+    hl.dispatch(hl.dsp.window.center())
+end
+hl.bind(mainMod .. " + SHIFT + F", toggle_float, { description = "Toggle floating" })
+
+-- Move and resize windows from the keyboard (hold to repeat).
+-- Super+Shift+hjkl move: a tiled window swaps places, a floating one slides.
+-- Super+Ctrl+hjkl resize: a tiled window shifts its split, a floating one grows or shrinks.
+local STEP = 40
+local function move_window(dir, dx, dy)
+    return function()
+        local w = hl.get_active_window()
+        if w and w.floating then
+            hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
+        else
+            hl.dispatch(hl.dsp.window.move({ direction = dir }))
+        end
+    end
+end
+hl.bind(mainMod .. " + SHIFT + h", move_window("left", -STEP, 0), { repeating = true, description = "Move window left" })
+hl.bind(mainMod .. " + SHIFT + l", move_window("right", STEP, 0), { repeating = true, description = "Move window right" })
+hl.bind(mainMod .. " + SHIFT + k", move_window("up", 0, -STEP), { repeating = true, description = "Move window up" })
+hl.bind(mainMod .. " + SHIFT + j", move_window("down", 0, STEP), { repeating = true, description = "Move window down" })
+hl.bind(mainMod .. " + CTRL + h", hl.dsp.window.resize({ x = -STEP, y = 0, relative = true }), { repeating = true, description = "Shrink window width" })
+hl.bind(mainMod .. " + CTRL + l", hl.dsp.window.resize({ x = STEP, y = 0, relative = true }), { repeating = true, description = "Grow window width" })
+hl.bind(mainMod .. " + CTRL + k", hl.dsp.window.resize({ x = 0, y = -STEP, relative = true }), { repeating = true, description = "Shrink window height" })
+hl.bind(mainMod .. " + CTRL + j", hl.dsp.window.resize({ x = 0, y = STEP, relative = true }), { repeating = true, description = "Grow window height" })
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
@@ -110,7 +153,7 @@ hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown notif"
 })
 
 -- Power menu (lock, logout, suspend, reboot, shutdown)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown power"), {
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown power"), {
     description = "Power menu"
 })
 
@@ -120,9 +163,19 @@ hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown disks"
 })
 
 -- Clipboard history (cliphist): copy, delete, star, wipe
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown clip"), {
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/waybar/bin/dropdown clip"), {
     description = "Clipboard history"
 })
+
+-- Task manager and network manager in floating windows (same windows as the waybar clicks)
+hl.bind(mainMod .. " + SHIFT + Escape",
+    hl.dsp.exec_cmd("~/.config/waybar/scripts/float-app.sh float-btop kitty --class float-btop -e btop"), {
+        description = "Task manager (btop)"
+    })
+hl.bind(mainMod .. " + SHIFT + N",
+    hl.dsp.exec_cmd("~/.config/waybar/scripts/float-app.sh float-nmtui kitty --class float-nmtui --title nmtui -e ~/.config/waybar/scripts/nmtui.sh"), {
+        description = "Network manager (nmtui)"
+    })
 
 -- Rotate the focused screen 90 degrees, or pick which screen to rotate
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate next"), {
@@ -135,10 +188,7 @@ hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd("~/.local/bin/screen-rotate re
     description = "Reset screen rotation"
 })
 
--- hyprlock
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("loginctl lock-session"), {
-    description = "Lock Session"
-})
+-- hyprlock: Super+X, then L (power menu)
 
 -- DPMS Toggle
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/dpms_toggle.sh"), {
