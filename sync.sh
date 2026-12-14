@@ -6,7 +6,7 @@
 #   ./sync.sh -n     dry run: show what would change, copy nothing
 #
 # What gets copied is decided by the three lists below. Everything else is ignored.
-# Files that the wallpaper pipeline (hypr/scripts/theme.sh) generates are excluded on purpose.
+# Files that the wallpaper pipeline (hypr/scripts/theme) generates are excluded on purpose.
 
 set -euo pipefail
 
@@ -27,14 +27,14 @@ CONFIG_FILES=(user-dirs.dirs)
 
 # 2. Files outside ~/.config, relative to ~.
 HOME_FILES=(.zshenv .gitconfig
-            .local/bin/battery_check.sh .local/bin/bright_ctrl.sh
-            .local/bin/disk_space.sh .local/bin/update_check.sh .local/bin/vol_ctrl.sh
+            .local/bin/battery_check .local/bin/bright_ctrl
+            .local/bin/disk_space .local/bin/update_check .local/bin/vol_ctrl
             .local/bin/screen-rotate .local/bin/screenshot
             .local/share/applications/yazi-kitty.desktop
             .local/share/xdg-desktop-portal/portals/yazi.portal)
 
 # Excluded everywhere: caches and backups.
-# Excluded by path: files that theme.sh / matugen regenerate for every wallpaper,
+# Excluded by path: files that theme / matugen regenerate for every wallpaper,
 # machine-specific links, build output and nested git repos (tmux plugins are installed by tpm).
 EXCLUDES=(
     '__pycache__/' '*.pyc' '*.bak' '.zcompdump*'
@@ -49,7 +49,6 @@ EXCLUDES=(
     /qt5ct/colors/ /qt6ct/colors/ /qt5ct/qss/ /qt6ct/qss/
     /qt5ct/qt5ct.conf /qt6ct/qt6ct.conf
     # personal pacstrap notes, the stock kitty reference, and kitty themes for wallpapers that no longer exist
-    /matugen/stress-test.py
     /hypr/doc /kitty/doc.conf /kitty/themes/cobalt-sand.conf /kitty/themes/halftone-gaze.conf
     /nvim/lua/matugen_palette.lua
     # private tokens, sourced from .zshrc

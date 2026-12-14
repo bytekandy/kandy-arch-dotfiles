@@ -16,9 +16,9 @@ dark only, sharp corners, 6px gaps.
 
 ## how it works
 
-`hypr/scripts/theme.sh` does the job.
+`hypr/scripts/theme` does the job.
 it sets the wallpaper with awww and runs matugen on my templates in `.config/matugen/templates`.
-the python scripts next to them pick the accent, fix low contrast and write the files for the other apps.
+it picks the accent, fixes low contrast and writes the files for the other apps itself (one Python program, hypr/scripts/theme_impl.py; hypr/scripts/theme_icons.py is split out so rofi's launcher stays fast).
 all of that output is gitignored, so a fresh clone has no colors until you run the script once.
 
 ## wallpapers
@@ -48,6 +48,7 @@ loose images in the root are the theme `general`, and `all` is everything.
 - `Super+Ctrl+h/j/k/l` resize the window
 - `Super+backslash` flip the split direction of the focused window
 - `Super+S` scratchpad, `Super+Shift+S` send the window to it (it scrolls sideways, columns are half the screen). `Super+Shift+1-9` moves the window back to a normal workspace
+- `Super+O` keep awake: the screen goes dark and the laptop does not suspend on AC, a cup shows in waybar, press again to undo
 - `Super+B` browser
 - `Super+V` clipboard history
 - `Super+Shift+Escape` task manager (btop), floating
@@ -78,6 +79,14 @@ it needs `cliphist`, and the watchers that fill it start from `hypr/lua/start.lu
 - **screen-rotate** (`.local/bin/screen-rotate`) rotates the focused screen or any screen you pick.
   it lasts until the next hyprland reload.
 - **clipboard popup** is a panel in `waybar/dropdown/dropdown.c`, next to notifs and drives.
+- **caffeine** (`.config/hypr/scripts/caffeine.sh`) is the one place that decides about sleep, hypridle and the lid call it.
+  idle is 5 min lock, 10 min screen off, 15 min suspend.
+  keep awake (`Super+O`) stops the suspend on AC, on battery it only gets 10 more minutes.
+  an open ssh connection stops it too, until 5 minutes after it ends.
+  closing the lid with an external screen switches the panel off and keeps going, alone it locks and suspends.
+  it does not suspend if the lock screen did not start.
+  decisions go to the journal: `journalctl --user -t caffeine`.
+- **timers** (`.config/systemd/user`): battery alerts every minute (low, critical, full, each said once), disk space hourly, package updates four times a day (only says it when the list changed).
 - **file picker**: uploads and save dialogs open yazi in a floating window.
   that is a small python portal backend in `xdg-desktop-portal-yazi`, it starts with hyprland.
   folders open in yazi by default too.
@@ -98,7 +107,7 @@ stow refuses to touch real files, so if it complains move the old ones away firs
 then log into hyprland and run this once for the first colors:
 
 ```sh
-~/.config/hypr/scripts/theme.sh ~/Pictures/Wallpapers/ascii/vagabond-eye.png
+~/.config/hypr/scripts/theme ~/Pictures/Wallpapers/ascii/vagabond-eye.png
 ```
 
 ## layout

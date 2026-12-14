@@ -11,7 +11,7 @@ hl.on("hyprland.start", function()
     -- Initialize the wallpaper daemon
     hl.exec_cmd("awww-daemon")
     -- Re-paint the last wallpaper (waits for the daemon to come up)
-    hl.exec_cmd("~/.config/hypr/scripts/theme.sh --restore")
+    hl.exec_cmd("~/.config/hypr/scripts/theme --restore")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("waybar")
     -- Keep a permanent log of every notification

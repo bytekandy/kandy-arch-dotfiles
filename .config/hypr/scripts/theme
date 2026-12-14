@@ -1,0 +1,53 @@
+#!/usr/bin/env -S python3 -I
+"""theme: the wallpaper picks the colors of the whole desktop.
+
+  theme                  next wallpaper of the current theme (a theme is a folder of wallpapers)
+  theme IMAGE            use this image
+  theme --random         random wallpaper of the current theme
+  theme --theme NAME     switch theme: the wallpaper you last used in it, or its first ("all" = every folder)
+  theme --restore        repaint the last wallpaper (login). The colors are already on disk.
+  theme menu [themes]    the rofi pickers: wallpapers (Super+W), themes (Super+T)
+  theme swatches IMAGE   the five colors an image would produce, nothing is applied
+  theme icons [--force]  generated icons for apps that have none (run by rofi/launch.sh)
+  theme check [IMAGE..]  stress test of the whole pipeline on many images, in a temp folder
+
+What a change does: paint with awww, pick the source color of the image, let matugen build the palette
+(templates in ~/.config/matugen), compute the accent, lift any text that is too dim, then write the colors
+for kitty, tmux, btop, yazi, nvim, rofi, dunst, hyprland, hyprlock, waybar, GTK, Qt and Zen.
+
+A greyscale image has no color to pick: it gets a grey source and matugen's monochrome scheme.
+The same fallback is used when the colors of an image cannot be read, and then it says why (journal and
+notification). Every decision is in the journal: journalctl --user -t theme
+
+Per-wallpaper overrides (optional, named after the image without extension):
+  ~/.config/matugen/overrides/<name>.conf   shell style vars: SOURCE SCHEME MODE CONTRAST
+                                            (e.g. SOURCE="#c0392b" SCHEME="scheme-vibrant")
+  ~/.config/kitty/themes/<name>.conf        a hand-made kitty theme that replaces the generated one
+
+Pickers:
+  wallpapers  Enter apply, Alt+M favorite, Alt+O sort by name or hue, Alt+R random, / search, Alt+H / Alt+L scroll.
+              Tiles show the picture at its real shape with the palette it would produce underneath.
+              ● marks the current one, ★ favorites (listed first), then the last few used.
+  themes      Enter applies the theme (its last used wallpaper, or its first), then opens the wallpaper strip for it.
+Thumbnails and palettes are cached in ~/.cache/wallpaper-thumbs. Standard library only, images are decoded by ffmpeg.
+
+This file is kept small on purpose: `theme icons` runs on every rofi launch (rofi/launch.sh), and
+`--help` is a common typo-check, so neither should pay to parse the whole palette pipeline below.
+Everything else lives in theme_impl.py (imported only when actually needed) and theme_icons.py.
+"""
+import os
+import sys
+
+if __name__ == "__main__":
+    argv = sys.argv[1:]
+    cmd = argv[0] if argv else ""
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__)
+    elif cmd == "icons":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from theme_icons import make_icons
+        make_icons(force="--force" in argv)
+    else:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import theme_impl
+        theme_impl.main()

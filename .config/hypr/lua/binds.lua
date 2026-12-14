@@ -135,15 +135,15 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Wallpaper picker (thumbnail grid). Picking one re-themes the whole system.
-hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-menu.sh"), {
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme menu"), {
     description = "Pick wallpaper"
 })
 -- Pick a theme (a folder of wallpapers)
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper-menu.sh themes"), {
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme menu themes"), {
     description = "Pick theme"
 })
 -- Jump straight to the next wallpaper
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme.sh"), {
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme"), {
     description = "Next wallpaper"
 })
 

@@ -1,4 +1,4 @@
-# Wallpaper driven theming. Run through ~/.config/hypr/scripts/theme.sh, not by hand.
+# Wallpaper driven theming. Run through ~/.config/hypr/scripts/theme, not by hand.
 
 [config]
 
@@ -15,7 +15,7 @@ cyan    = "#05a2c2"
 input_path  = '~/.config/matugen/templates/rofi-colors.rasi'
 output_path = '~/.config/rofi/colors.rasi'
 
-# Written to a side file. theme.sh decides whether to use it or a pinned per-wallpaper theme.
+# Written to a side file. theme decides whether to use it or a pinned per-wallpaper theme.
 [templates.kitty]
 input_path  = '~/.config/matugen/templates/kitty.conf'
 output_path = '~/.config/kitty/themes/.generated.conf'
@@ -25,7 +25,7 @@ input_path  = '~/.config/matugen/templates/hyprland-colors.lua'
 output_path = '~/.config/hypr/lua/colors.lua'
 post_hook   = 'hyprctl reload'
 
-# dunst reads dunstrc.d/*.conf after dunstrc; theme.sh runs `dunstctl reload` afterwards.
+# dunst reads dunstrc.d/*.conf after dunstrc; theme runs `dunstctl reload` afterwards.
 [templates.dunst]
 input_path  = '~/.config/matugen/templates/dunst.conf'
 output_path = '~/.config/dunst/dunstrc.d/90-matugen.conf'

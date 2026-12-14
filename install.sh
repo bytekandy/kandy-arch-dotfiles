@@ -69,13 +69,13 @@ systemctl --user restart xdg-desktop-portal.service 2>/dev/null || true
 
 say "timers"
 systemctl --user daemon-reload
-systemctl --user enable --now battery_check.timer update_check.timer
+systemctl --user enable --now battery_check.timer disk_space.timer update_check.timer
 
 say "done"
 cat <<MSG
 Log into Hyprland, then generate the first palette (waybar, kitty and rofi need it):
 
-  ~/.config/hypr/scripts/theme.sh ~/Pictures/Wallpapers/ascii/vagabond-eye.png
+  ~/.config/hypr/scripts/theme ~/Pictures/Wallpapers/ascii/vagabond-eye.png
 
 Add more images to ~/Pictures/Wallpapers (folders there are themes, see README).
 MSG
